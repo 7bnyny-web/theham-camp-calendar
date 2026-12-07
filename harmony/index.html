@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>찬양 반주 화성 노트</title>
+<meta name="claude:search" content="찬양 반주자를 위한 화성학 연습 앱. 코드 이름(G7(b9), C#dim7, F#m7b5 등)을 입력하면 건반 위에 구성음과 실용음악식 보이싱을 보여 주고 소리로 들려주며, 한글로 읽는 법과 뜻을 설명합니다. 코드 진행을 넣으면 세 단계로 리하모니(세컨더리 도미넌트, 패싱 디미니쉬, 트라이톤 서브)를 제안하고, 코드 기호 사전과 건반 퀴즈가 있습니다. 피아노 건반 그림이 중심인 흰 바탕 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, warm and confident like a good piano teacher's notebook
+   IDEA a worship pianist's lead sheet (콘티) laid on the piano: chord symbols above, lit keys below
+   PICTURE a wide 4-octave keyboard lighting the chord: root red, guide tones blue, tensions yellow
+   COLOUR white paper / ebony ink, signal red root, hymnal blue guide tones, yellow tensions
+   TYPE Archivo condensed-wide 800 for chord symbols, IBM Plex Sans KR for Korean text
+   LAYOUT input bar, then full-width keyboard, then reading+notes beside explanation; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#141414,#efede8);--mut:light-dark(#5e6266,#a3a7ad);--line:light-dark(#e4e4e0,#2b2d32);--pan:light-dark(#f5f5f2,#1b1c20);--red:#ff4f1f;--blue:light-dark(#2a5bff,#5b82ff);--yel:#ffc21a;--gry:#9aa3ad;--wk:light-dark(#fbfbf8,#e9e8e3);--bk:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,3.4vw,36px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}
+.sym{font-family:Archivo,"IBM Plex Sans KR",sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.01em}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-bottom:0}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:2px solid var(--line);padding:6px 0}
+nav a:hover{border-color:var(--red)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:18px}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:48px}
+#ci{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(24px,4vw,34px);flex:1 1 240px;max-width:420px;padding:4px 16px}
+button,select{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font-family:Archivo,sans-serif;font-stretch:108%;font-weight:700;min-height:40px;padding:6px 12px}
+.kbd{position:relative;height:clamp(150px,22vw,210px);margin-top:18px;background:var(--bk);border-radius:12px;padding:10px 8px 8px}
+.kbd svg{display:block;width:100%;height:100%}
+.kbd.sm{height:150px}
+.kbd text{pointer-events:none;font:600 13px "IBM Plex Sans KR",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;margin-top:22px}
+.read{font-size:20px;font-weight:700}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.nt{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:6px 10px;border-radius:10px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.nt b{font-family:Archivo,sans-serif;font-size:22px;line-height:1.1}
+.nt span{font-size:13px;color:var(--mut)}
+.box{background:var(--pan);border-radius:12px;padding:16px 18px;align-self:start}
+.box ul{margin:0;padding-left:20px}
+.box li{margin:4px 0}
+.vo{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.hand{font-variant-numeric:tabular-nums;font-weight:600}
+.err{color:var(--red);font-weight:600;margin-top:8px}
+.alt{background:var(--pan)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#pi{flex:1 1 320px;font-family:Archivo,sans-serif;font-stretch:108%;font-weight:700}
+.lv{margin-top:20px;border-top:3px solid var(--ink);padding-top:12px}
+.lv header{padding:0;align-items:center}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin-top:10px}
+.slot{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px}
+.ch{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:58px;padding:6px 8px;background:transparent;border:0;border-radius:8px;text-align:left}
+.ch .sym{font-size:19px;line-height:1.15;overflow-wrap:anywhere}
+.ch small{font-size:13px;color:var(--mut);font-weight:600}
+.ch.new{background:color-mix(in srgb,var(--yel) 30%,transparent)}
+.ch.on{outline:3px solid var(--red)}
+.why{margin:10px 0 0;padding-left:20px;font-size:15px}
+.why li{margin:3px 0}
+.dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.card .sym{font-size:24px}
+.card .rd{font-weight:700;color:var(--blue)}
+.card .f{font-size:14px;color:var(--mut)}
+.card button{align-self:flex-start;margin-top:auto}
+.qz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start;margin-top:14px}
+.qsym{font-size:clamp(44px,7vw,72px);line-height:1}
+.ok{color:#169c5a;font-weight:700}.no{color:var(--red);font-weight:700}
+footer{font-size:14px}
+@media(max-width:760px){.grid,.qz{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.kbd rect{transition:fill .15s}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<header><h1>찬양 반주 화성 노트</h1>
+<nav><a href="#decode">코드 해독기</a><a href="#reharm">리하모니 연구소</a><a href="#dict">기호 사전</a><a href="#quiz">건반 퀴즈</a></nav></header>
+
+<section id="decode">
+<div class="bar">
+<input type="text" id="ci" value="G7(b9)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="코드 이름">
+<button class="go" id="play">▶ 들어보기</button>
+<button id="arp">아르페지오</button>
+</div>
+<div class="chips" id="pre"></div>
+<div class="kbd"><svg id="k1" role="img" aria-label="건반"></svg></div>
+<div class="legend"><span><i style="background:var(--red)"></i>근음 R</span><span><i style="background:var(--blue)"></i>3도·7도 (코드 성격을 정하는 음)</span><span><i style="background:var(--gry)"></i>5도</span><span><i style="background:var(--yel)"></i>텐션 (9·11·13, b9 등 색깔음)</span><span>건반을 누르면 소리가 나요</span></div>
+<div class="grid">
+<div>
+<div class="read" id="rd"></div>
+<div class="notes" id="nts"></div>
+<div id="er" class="err" hidden></div>
+<h3 style="margin-top:14px">어떻게 칠까</h3>
+<div class="vo" id="vo" role="group" aria-label="보이싱">
+<button data-v="pro">실용음악 (양손)</button><button data-v="rh">밴드용 (오른손만)</button><button data-v="close">기본 자리</button>
+</div>
+<div id="hands" class="hand"></div>
+<p class="mut" id="vtip" style="margin-top:6px"></p>
+</div>
+<div class="box"><h3>이 코드는</h3><ul id="ex"></ul></div>
+</div>
+</section>
+</div></div>
+
+<div class="band alt" id="reharm"><div class="wrap">
+<h2>리하모니 연구소</h2>
+<p class="mut">악보 코드 그대로 넣으면 세 단계로 업그레이드해 드려요. 칸 하나가 한 마디, 노란 칸이 새로 들어간 코드입니다. 코드를 누르면 소리와 건반이 나와요.</p>
+<div class="row">
+<label for="ky" class="mut">키</label><select id="ky"></select>
+<input type="text" id="pi" autocomplete="off" spellcheck="false" aria-label="코드 진행">
+<button class="go" id="mk">업그레이드</button>
+<button id="tdn" aria-label="반음 내리기">키 −½</button><button id="tup" aria-label="반음 올리기">키 +½</button>
+</div>
+<div class="chips" id="pp"></div>
+<div class="kbd sm"><svg id="k2" role="img" aria-label="진행 건반"></svg></div>
+<div id="lvls"></div>
+</div></div>
+
+<div class="band" id="dict"><div class="wrap">
+<h2>기호 사전</h2>
+<p class="mut">악보에서 막히는 기호를 읽는 법, 구성음, 찬양에서 쓰는 자리로 정리했어요. 예시를 누르면 위 해독기에 올라갑니다.</p>
+<div class="dict" id="dl"></div>
+</div></div>
+
+<div class="band alt" id="quiz"><div class="wrap">
+<h2>건반 퀴즈</h2>
+<p class="mut">코드 이름을 보고 구성음을 건반에서 골라 보세요. 옥타브는 상관없어요.</p>
+<div class="qz">
+<div><div class="qsym sym" id="qs"></div><p class="read" id="qr" style="font-size:17px;margin-top:8px"></p>
+<div class="row"><button class="go" id="qc">정답 확인</button><button id="qn">다음 문제</button><button id="qh">힌트</button></div>
+<p id="qm" style="margin-top:12px"></p><p class="mut" id="qst"></p></div>
+<div class="kbd sm"><svg id="k3" role="img" aria-label="퀴즈 건반"></svg></div>
+</div>
+</div></div>
+
+<div class="band"><div class="wrap"><footer class="mut">보이싱은 한 가지 예시예요. 귀로 듣고 손에 맞게 바꿔 치세요. 소리는 브라우저 합성음입니다.</footer></div></div>
+
+<script>
+{
+const LET='CDEFGAB',NAT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const COL={root:'#ff4f1f',guide:'var(--blue)',fifth:'#9aa3ad',tension:'#ffc21a'},TXT={root:'#fff',guide:'#fff',fifth:'#141414',tension:'#141414'};
+const DEG={R:0,'3':2,b3:2,'4':3,'2':1,'5':4,b5:4,'#5':4,'6':5,b7:6,'7':6,bb7:6,'9':1,b9:1,'#9':1,'11':3,'#11':3,'13':5,b13:5};
+const pretty=s=>s.replace(/#/g,'♯').replace(/b(?=[^a-z]|$)/g,'♭').replace(/(^|[A-G♯♭])b/g,'$1♭');
+const ls={get(k,d){try{const v=localStorage.getItem('hn.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hn.'+k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function spell(L,root,i,lab){const li=(LET.indexOf(L)+DEG[lab])%7,l=LET[li];let a=((root+i-NAT[l])%12+12)%12;if(a>6)a-=12;return l+(a>0?'#'.repeat(a):'b'.repeat(-a))}
+
+function parse(sym){
+  sym=String(sym).trim().replace(/♯/g,'#').replace(/♭/g,'b').replace(/°/g,'o').replace(/Δ/g,'maj');
+  const m=sym.match(/^([A-Ga-g])([#b]?)(.*)$/);if(!m)return {err:'코드 이름은 A~G로 시작해야 해요.'};
+  const L=m[1].toUpperCase(),root=(NAT[L]+(m[2]=='#'?1:m[2]=='b'?-1:0)+12)%12;
+  let rest=m[3],bass=null,bL=null,bAcc='';
+  const sl=rest.match(/^(.*?)\/([A-Ga-g])([#b]?)$/);
+  if(sl){rest=sl[1];bL=sl[2].toUpperCase();bAcc=sl[3];bass=(NAT[bL]+(bAcc=='#'?1:bAcc=='b'?-1:0)+12)%12}
+  let q=rest.replace(/[()\s,]/g,''),third=4,fifth=7,sev=null,six=false,sus=null,maj=false,x={};
+  const ext=n=>{if(n>=9&&!x[13]&&!x[15])x[14]=1;if(n>=11&&!x[18])x[17]=1;if(n==13){if(!x[20])x[21]=1;if(third!=3)delete x[17]}};
+  const P=[
+    [/^(no3|omit3)/,()=>third=null],[/^(no5|omit5)/,()=>fifth=null],
+    [/^(m7b5|m7-5|mi7b5|ø7?|h7?)/,()=>{third=3;fifth=6;sev=10}],
+    [/^(dim7|o7)/,()=>{third=3;fifth=6;sev=9}],[/^(dim|o)/,()=>{third=3;fifth=6}],
+    [/^(aug|\+(?![0-9]))/,()=>fifth=8],
+    [/^(maj|Maj|MAJ|ma|M|j)(7|9|11|13)?/,a=>{maj=true;if(a[2]){sev=11;ext(+a[2])}}],
+    [/^(min|mi|m|-(?![0-9]))/,()=>third=3],
+    [/^6\/?9/,()=>{six=true;x[14]=1}],[/^6/,()=>six=true],
+    [/^(13|11|9|7)/,a=>{if(sev==null)sev=maj?11:10;ext(+a[1])}],
+    [/^add(2|4|6|9|11|13)/,a=>{const n=+a[1];if(n==2||n==9)x[14]=1;else if(n==4||n==11)x[17]=1;else if(n==6)six=true;else x[21]=1}],
+    [/^sus(2|4)?/,a=>sus=a[1]||'4'],
+    [/^(b|-)(5|9|13)/,a=>{if(a[2]=='5')fifth=6;else if(a[2]=='9'){delete x[14];x[13]=1}else{delete x[21];x[20]=1}}],
+    [/^(#|\+)(5|9|11)/,a=>{if(a[2]=='5')fifth=8;else if(a[2]=='9'){delete x[14];x[15]=1}else{delete x[17];x[18]=1}}],
+    [/^alt/,()=>{if(sev==null)sev=10;fifth=null;x={13:1,15:1,20:1}}]
+  ];
+  let guard=0;
+  while(q&&guard++<20){let hit=false;for(const[r,f]of P){const a=q.match(r);if(a&&a[0]){f(a);q=q.slice(a[0].length);hit=true;break}}if(!hit)return {err:`"${q}" 부분을 못 읽었어요. 예: G7(b9), C#dim7, F#m7b5, Dsus4, Cadd9, D/F#`}}
+  if(sus)third=sus=='2'?2:5;
+  const n=[{i:0,lab:'R',role:'root'}];
+  if(third!=null)n.push({i:third,lab:{4:'3',3:'b3',5:'4',2:'2'}[third],role:sus?'tension':'guide'});
+  if(fifth!=null)n.push({i:fifth,lab:{7:'5',6:'b5',8:'#5'}[fifth],role:fifth==7?'fifth':'tension'});
+  if(six)n.push({i:9,lab:'6',role:'guide'});
+  if(sev!=null)n.push({i:sev,lab:{9:'bb7',10:'b7',11:'7'}[sev],role:'guide'});
+  for(const k of Object.keys(x).map(Number).sort((a,b)=>a-b))n.push({i:k,lab:{13:'b9',14:'9',15:'#9',17:'11',18:'#11',20:'b13',21:'13'}[k],role:'tension'});
+  n.forEach(o=>o.name=spell(L,root,o.i,o.lab));
+  const qk=sev==9?'dim7':third==3&&fifth==6&&sev==10?'hdim':third==3&&fifth==6?'dim':sev==10?'dom':sev==11?'maj7':sus?'sus':third==3?'min':fifth==8?'aug':'maj';
+  return {sym,L,root,rootName:L+m[2],bass,bassName:bL?bL+bAcc:null,notes:n,q:qk,sus,six,sev,x};
+}
+
+/* Korean reading */
+const RDL={C:'씨',D:'디',E:'이',F:'에프',G:'지',A:'에이',B:'비'};
+const RT=[['m7b5','마이너 세븐 플랫 파이브'],['maj','메이저 '],['Maj','메이저 '],['ma','메이저 '],['M','메이저 '],['ø','하프 디미니쉬 '],['dim','디미니쉬 '],['o','디미니쉬 '],['°','디미니쉬 '],['aug','오그먼트 '],['+','오그먼트 '],['sus','서스 '],['add','애드 '],['alt','얼터드'],['min','마이너 '],['m','마이너 '],['-','마이너 '],['13','서틴 '],['11','일레븐 '],['9','나인 '],['7','세븐 '],['6','식스 '],['5','파이브 '],['4','포 '],['2','투 '],['b','플랫 '],['#','샵 ']];
+function readNote(s){return RDL[s[0]]+(s[1]=='#'?' 샵':s[1]=='b'?' 플랫':'')}
+function reading(p){
+  let rest=p.sym.slice(p.rootName.length).replace(/\/[A-G][#b]?$/,'').replace(/[(),\s/]/g,' '),out='';
+  while(rest.length){if(rest[0]==' '){rest=rest.slice(1);continue}const t=RT.find(([k])=>rest.startsWith(k));if(!t){rest=rest.slice(1);continue}out+=t[1];rest=rest.slice(t[0].length)}
+  return (readNote(p.rootName)+' '+out).trim().replace(/\s+/g,' ')+(p.bassName?` / ${readNote(p.bassName)} 베이스`:'');
+}
+
+/* explanation */
+const nm=(pc,flat)=>(flat?FL:SH)[(pc%12+12)%12];
+const TX={b9:n=>`b9 (${n}): 근음 바로 반음 위 음. 어둡고 애절한 긴장 — 마이너 코드로 갈 때 특히 잘 어울려요.`,'9':n=>`9 (${n}): 근음 한 음 위(2도)를 높여 친 음. 풍성하고 부드러운 찬양의 기본 색깔.`,'#9':n=>`#9 (${n}): 단3도처럼 들리는 블루지한 긴장. 가스펠 느낌.`,'11':n=>`11 (${n}): 4도를 높여 친 음. 3도 없이 쓰면 sus처럼 부드러운 도미넌트.`,'#11':n=>`#11 (${n}): 4도를 반음 올린 몽환적인 색깔(리디안). 메이저7과 잘 어울려요.`,'13':n=>`13 (${n}): 6도를 높여 친 음. 도미넌트를 가장 밝고 화려하게.`,b13:n=>`b13 (${n}): #5와 같은 음. b9과 함께 마이너로 강하게 끌어당겨요.`,b5:n=>`b5 (${n}): 5도를 반음 내림.`,'#5':n=>`#5 (${n}): 5도를 반음 올려 위로 밀어 올리는 긴장.`};
+function explain(p){
+  const g=l=>p.notes.find(o=>o.lab==l)?.name,R=pretty(p.rootName),fl=/b/.test(p.rootName)||p.rootName=='F',out=[];
+  const tgt=pretty(nm(p.root+5,fl||p.root==0));
+  const Q={maj:`${R} 메이저 3화음 (R·3·5). 밝고 안정된 기본 화음이에요.`,min:`${R} 마이너 (R·b3·5). 3도(${pretty(g('b3')||'')})가 반음 내려가 어두운 색.`,
+    dom:`도미넌트 세븐. 3도(${pretty(g('3')||g('4')||'')})와 b7(${pretty(g('b7')||'')})이 만든 긴장이 4도 위 ${tgt} 또는 ${tgt}m 코드로 풀리고 싶어해요.`,
+    maj7:`메이저 세븐. 7도(${pretty(g('7')||'')})가 근음 바로 아래에서 반짝이는 부드러운 소리. 잔잔한 고백 찬양에 딱.`,
+    dim7:`디미니쉬 세븐. 네 음이 모두 단3도 간격이라 ${p.notes.slice(0,4).map(o=>pretty(o.name)).join('·')} 중 무엇을 근음으로 불러도 같은 코드예요. 반음 위 코드(${pretty(nm(p.root+1,fl))}m 등)로 끌려가는 연결용.`,
+    hdim:`하프 디미니쉬(ø). m7에서 5도만 반음 내린 코드. 마이너 키의 ii 자리 — 다음은 ${pretty(nm(p.root+5,fl))}7 → ${pretty(nm(p.root+10,true))}m.`,
+    dim:`디미니쉬 3화음 (R·b3·b5). 짧게 지나가는 긴장 코드.`,aug:`오그먼트 (R·3·#5). 5도가 반음 올라가 다음 코드로 밀어 올리는 소리.`,
+    sus:`서스${p.sus}. 3도 대신 ${p.sus}도를 쳐서 결론을 미루는 소리. 보통 ${R} 코드로 돌아가며 풀려요.`};
+  out.push(Q[p.q]);
+  if(p.q=='dom'&&p.sus)out.push(`sus가 붙은 도미넌트: 3도 대신 4도라 덜 날카롭고 부드럽게 ${tgt}로 넘어가요.`);
+  if(p.six)out.push(`6 (${pretty(g('6'))}): 메이저7 대신 6도를 넣은 따뜻한 마무리 소리.`);
+  p.notes.filter(o=>TX[o.lab]&&o.role=='tension').forEach(o=>out.push(TX[o.lab](pretty(o.name))));
+  if(p.bassName)out.push(`/${pretty(p.bassName)}: 오른손은 ${pretty(p.sym.split('/')[0])} 그대로, 왼손(베이스)만 ${pretty(p.bassName)}. 베이스 라인을 계단처럼 이어 줘요.`);
+  return out;
+}
+
+/* voicings */
+function voice(p,mode){
+  const bass=p.bass??p.root,pcs=o=>(p.root+o.i)%12,lit=new Map(),put=(m,o,h='R')=>lit.set(m,{...o,h});
+  const bassObj=p.bass!=null?{lab:'/',role:'root',name:p.bassName}:p.notes[0];
+  if(mode=='close'){let b=48+p.root;if(b>53)b-=12;p.notes.forEach(o=>put(b+o.i>83?b+o.i-12:b+o.i,o));if(p.bass!=null)put(36+bass,bassObj);return lit}
+  const pick=['3','b3','4','2','7','b7','bb7','6','b9','9','#9','#11','11','b13','13','b5','#5'];
+  let rh=pick.map(l=>p.notes.find(o=>o.lab==l)).filter(Boolean);
+  if(rh.length<3){const f=p.notes.find(o=>o.role=='fifth');if(f)rh.push(f)}
+  if(rh.length<3)rh.push(p.notes[0]);
+  rh=rh.slice(0,4);
+  rh.forEach(o=>{let m=57+((pcs(o)-57)%12+12)%12;while(lit.has(m))m+=12;put(m,o)});
+  if(mode=='pro'){let b=36+bass;if(b<40)b+=12;put(b,bassObj,'L');if(p.bass==null){const s=p.notes.find(o=>['b7','7','bb7','6'].includes(o.lab))||p.notes.find(o=>o.role=='fifth');if(s&&b+s.i<=59&&!lit.has(b+s.i))put(b+s.i,s,'L')}}
+  return lit;
+}
+
+/* audio */
+let AC,MG;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.22;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;MG.connect(f);f.connect(AC.destination)}if(AC.state=='suspended')AC.resume();return AC}
+function tone(m,t,d=2.2,v=.5){const a=ac(),f=440*2**((m-69)/12),g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);g.connect(MG);[[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([h,ty,amp])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*h;o.detune.value=(h-1)*2;og.gain.value=amp;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)})}
+function playSet(ms,gap=0,d=2.2,at=0){try{const t=ac().currentTime+.03+at;[...ms].sort((a,b)=>a-b).forEach((m,i)=>tone(m,t+i*gap,d,m<50?.55:.4))}catch(e){}}
+
+/* keyboard */
+function kb(svg,lo,hi,lit,label=true){
+  const W=svg.clientWidth||600,H=svg.clientHeight||160,wh=[],isB=m=>[1,3,6,8,10].includes(m%12);
+  for(let m=lo;m<=hi;m++)if(!isB(m))wh.push(m);
+  const ww=W/wh.length,bw=ww*.62,bh=H*.62;let s='',t='';
+  wh.forEach((m,k)=>{const L=lit.get(m),x=k*ww;s+=`<rect data-m="${m}" x="${x+1}" y="0" width="${ww-2}" height="${H}" rx="4" fill="${L?COL[L.role]:'var(--wk)'}"/>`;
+    if(L&&label&&ww>=22)t+=`<text x="${x+ww/2}" y="${H-28}" text-anchor="middle" fill="${TXT[L.role]}" font-weight="700">${pretty(L.lab)}</text><text x="${x+ww/2}" y="${H-10}" text-anchor="middle" fill="${TXT[L.role]}">${pretty(L.name||'')}</text>`;
+    else if(m%12==0&&ww>=18)t+=`<text x="${x+ww/2}" y="${H-10}" text-anchor="middle" fill="#9aa3ad">C${m/12-1}</text>`});
+  for(let m=lo;m<=hi;m++)if(isB(m)){const k=wh.indexOf(m-1),x=(k+1)*ww-bw/2,L=lit.get(m);s+=`<rect data-m="${m}" x="${x}" y="0" width="${bw}" height="${bh}" rx="3" fill="${L?COL[L.role]:'#1d1d1f'}" stroke="#000"/>`;
+    if(L&&label&&bw>=20)t+=`<text x="${x+bw/2}" y="${bh-12}" text-anchor="middle" fill="${TXT[L.role]}" font-weight="700">${pretty(L.lab)}</text>`}
+  svg.innerHTML=s+t;
+}
+const rng=svg=>svg.clientWidth<560?[40,76]:[36,83];
+function keyClicks(svg,fn){svg.addEventListener('pointerdown',e=>{const r=e.target.closest('[data-m]');if(r)fn(+r.dataset.m)})}
+
+/* decoder */
+const PRE=['G7(b9)','C#dim7','F#m7b5','Dsus4','Cmaj9','E7(#9)','Bbadd9','D/F#','Am7','A13','Fmaj7(#11)','Gm6','Ebaug','G7alt','C69'];
+let cur=null,vmode=ls.get('mode','pro'),lit1=new Map();
+const ci=$('ci'),k1=$('k1');
+$('pre').innerHTML=PRE.map(c=>`<button data-c="${c}">${pretty(c)}</button>`).join('');
+function show(sym,play){
+  const p=parse(sym);$('er').hidden=!p.err;
+  if(p.err){$('er').textContent=p.err;return}
+  cur=p;ls.set('chord',sym);
+  $('rd').innerHTML='';const big=document.createElement('div');big.className='sym';big.style.fontSize='clamp(34px,5vw,52px)';big.style.lineHeight='1.05';big.textContent=pretty(p.sym);
+  const rd=document.createElement('div');rd.textContent='“'+reading(p)+'”';$('rd').append(big,rd);
+  $('nts').innerHTML=p.notes.map(o=>`<div class="nt" style="--c:${COL[o.role]}"><b>${pretty(o.name)}</b><span>${pretty(o.lab)}</span></div>`).join('')+(p.bassName?`<div class="nt" style="--c:${COL.root}"><b>${pretty(p.bassName)}</b><span>베이스</span></div>`:'');
+  $('ex').innerHTML='';explain(p).forEach(s=>{const li=document.createElement('li');li.textContent=s;$('ex').append(li)});
+  drawV();if(play)playSet(lit1.keys());
+}
+function drawV(){
+  if(!cur)return;lit1=voice(cur,vmode);kb(k1,...rng(k1),lit1);
+  document.querySelectorAll('#vo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==vmode));
+  const ON=m=>pretty(lit1.get(m).name||SH[m%12])+(Math.floor(m/12)-1),ms=[...lit1.keys()].sort((a,b)=>a-b),lh=ms.filter(m=>lit1.get(m).h=='L'),rh=ms.filter(m=>lit1.get(m).h!='L');
+  $('hands').textContent=vmode=='close'?`구성음: ${ms.map(ON).join(' · ')}`:vmode=='rh'?`오른손: ${rh.map(ON).join(' · ')}`:`왼손: ${lh.map(ON).join(' · ')}   /   오른손: ${rh.map(ON).join(' · ')}`;
+  $('vtip').textContent={pro:'왼손은 근음 + 7도(쉘), 오른손은 3도·7도·텐션을 가운데 도 근처에 모아 칩니다. 근음은 왼손이 맡으니 오른손에서 빼요.',rh:'베이스 주자가 근음을 치니 피아노는 오른손으로 3도·7도·텐션만. 소리가 겹치지 않아 밴드가 깔끔해져요.',close:'근음부터 차례로 쌓은 교과서 자리. 구성음 확인용이에요.'}[vmode];
+}
+ci.addEventListener('input',()=>show(ci.value));
+ci.addEventListener('keydown',e=>{if(e.key=='Enter')show(ci.value,true)});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci.value=b.dataset.c;show(b.dataset.c,true)}});
+$('play').onclick=()=>playSet(lit1.keys());
+$('arp').onclick=()=>playSet(lit1.keys(),.12,2.6);
+$('vo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vmode=b.dataset.v;ls.set('mode',vmode);drawV();playSet(lit1.keys())}});
+keyClicks(k1,m=>playSet([m]));
+
+/* reharm */
+const KEYS=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],FK=[1,3,5,8,10];
+const PROG=[['G','G D/F# Em C G C D G'],['C','C G/B Am F C F G C'],['D','D A/C# Bm G D G A D'],['E','E B C#m A E A B E']];
+let key=ls.get('key',7);
+$('ky').innerHTML=KEYS.map((k,i)=>`<option value="${i}">${k}</option>`).join('');$('ky').value=key;
+$('pi').value=ls.get('prog','G D/F# Em C G C D G');
+$('pp').innerHTML=PROG.map(([k,p])=>`<button data-k="${KEYS.indexOf(k)}" data-p="${esc(p)}">${k}키 · ${p}</button>`).join('');
+const ROM={0:'I',2:'ii',4:'iii',5:'IV',7:'V',9:'vi',11:'vii'};
+const str=c=>nm(c.r,c.fl)+c.s+(c.b!=null?'/'+nm(c.b,c.fl):'');
+function base(sym){
+  const p=parse(sym);if(p.err)return null;const d=(p.root-key+12)%12,fl=FK.includes(key)||/b/.test(p.rootName);
+  const plain=/^m?$/.test(p.sym.slice(p.rootName.length).replace(/\/.*$/,'')),mi=p.q=='min'||p.q=='hdim'||p.q=='dim';
+  let role=ROM[d]||'x';
+  if(['I','IV','V'].includes(role)&&mi)role='x';if(['ii','iii','vi'].includes(role)&&!mi)role='x';
+  return {r:p.root,s:p.sym.slice(p.rootName.length).replace(/\/.*$/,''),b:p.bass,fl,role,plain,mi,orig:p.sym};
+}
+function build(syms){
+  const B=syms.map(base);if(B.some(c=>!c))return null;
+  const fl=FK.includes(key),K=(d,s,role,why,o={})=>({r:(key+d)%12,s,b:null,fl,role,why,nw:true,...o});
+  const L1=B.map((c,i)=>{const n={...c,nw:false};
+    if(c.plain&&c.b==null){if(c.role=='I')n.s='add9';if(c.role=='IV')n.s='maj7';if(['ii','iii','vi'].includes(c.role))n.s='m7';if(c.role=='vii')n.s='m7b5';
+      if(c.role=='V'&&B[i+1]?.role=='I')return [{...n,s:'sus4',nw:true,role:'Vsus',why:'V를 sus4 → V로 나누면 마지막 해결이 훨씬 기대돼요.'},n]}
+    return [n]});
+  const w1=[['add9 / maj7 / m7','I은 add9(2), IV는 maj7, ii·iii·vi는 m7 — 3화음에 색깔음 하나씩.'],['Vsus4 → V','도미넌트를 반으로 쪼개 sus4로 기대감을 만든 뒤 풀어요.']];
+  const L2=L1.map(s=>s.map(c=>({...c,nw:false}))),w2=[];
+  for(let i=0;i<L2.length-1;i++){
+    const A=L2[i][L2[i].length-1],N=L2[i+1][0],ab=A.b??A.r,nb=N.b??N.r;
+    if(L2[i].length>1){if(A.role=='V'&&N.role=='I'&&!A.s){A.s='7';w2.push([str(A),'V에 b7을 넣어 I로 확실히 끌어당겨요.'])}continue}
+    let add=null;
+    if(A.role=='I'&&N.role=='vi'&&A.b==null)add=K(0,'',  'walk','',{b:(key+11)%12,fl:A.fl,s:A.s=='add9'?'':A.s}),add.why='워킹 베이스: 베이스가 한 음씩 내려가요 (도→시→라).';
+    else if(A.role=='IV'&&N.role=='I')add=K(5,'m6','iv','',{why:'IV → iv(마이너 6) → I: “아멘” 하는 따뜻한 마무리. 같은 조의 마이너에서 빌려 온 코드.'});
+    else if(A.role=='IV'&&N.role=='V')add=K(5,'','IV/V','',{b:(key+7)%12,why:'IV/V (= V11): 베이스만 먼저 V로 가 있는 부드러운 도미넌트. 후렴 직전 단골.'});
+    else if((nb-ab+12)%12==2&&N.mi)add={r:(ab+1)%12,s:'dim7',b:null,fl:false,role:'pdim',nw:true,why:'패싱 디미니쉬: 베이스가 반음씩 올라가며 다음 마이너 코드를 끌어올려요.'};
+    else if(['ii','iii','IV','vi'].includes(N.role)&&(A.r!=(N.r+7)%12)){const mi=N.mi;add={r:(N.r+7)%12,s:mi?'7(b9)':'7',b:null,fl:A.fl&&!mi,role:'sec',tgt:N.r,tmi:mi,nw:true,why:`세컨더리 도미넌트: 다음 코드 ${nm(N.r,N.fl)}${N.mi?'m':''}의 V7을 잠깐 빌려 와요.${mi?' 마이너로 가니 b9을 붙여 더 애절하게.':''}`}}
+    else if(N.role=='I'&&A.role!='V'&&A.role!='IV'&&A.role!='Vsus')add=K(7,'7','V','',{why:'I 앞에 V7을 반 마디 넣어 확실히 착지해요.'});
+    if(add){L2[i].push(add);w2.push([str(add),add.why])}
+  }
+  const L3=L2.map(s=>s.map(c=>({...c,nw:false}))),w3=[],last=L3.length-1;
+  L3.forEach((s,i)=>s.forEach((c,j)=>{const nx=s[j+1]||L3[i+1]?.[0],o=str(c),ch=(t,w)=>{c.s=t.s??c.s;if(t.r!=null)c.r=t.r;if(t.fl!=null)c.fl=t.fl;c.nw=true;w3.push([o+' → '+str(c),w])};
+    if(c.b!=null&&c.role!='IV/V')return;
+    if(c.role=='I'&&i==last&&j==s.length-1)ch({s:'6/9'},'마지막 I은 6/9로 — 열린 엔딩 소리.');
+    else if(c.role=='I'&&c.s=='add9')ch({s:'maj9'},'I을 maj9로: 7도와 9도가 함께 반짝여요.');
+    else if((c.role=='vi'||c.role=='ii')&&c.s=='m7')ch({s:'m9'},'마이너 코드엔 9를 얹어도 부드러워요 (m9).');
+    else if(c.role=='IV'&&c.s=='maj7')ch({s:'maj7(#11)'},'IV에 #11: 몽환적인 리디안 색깔.');
+    else if(c.role=='IV/V')ch({s:'maj7'},'IV/V를 IVmaj7/V로: V13sus와 같은 풍성한 도미넌트.');
+    else if(c.role=='Vsus')ch({s:'9sus4'},'Vsus4에 9와 b7을 더한 V9sus4.');
+    else if(c.role=='V'&&(c.s=='7'||c.s=='')&&nx)ch({s:nx.mi?'7(b9)':'13'},nx.mi?'마이너로 가는 V는 b9.':'메이저로 가는 V는 13 — 가장 밝은 도미넌트.');
+    else if(c.role=='sec'&&!c.tmi)ch({r:(c.tgt+1)%12,s:'9',fl:true},'트라이톤 서브: 같은 긴장을 가진 반음 위 코드로 바꿔 베이스가 반음으로 미끄러져 내려와요.');
+    else if(c.role=='sec'&&c.tmi)ch({s:'7(b9,b13)'},'b9에 b13까지: 마이너로 가는 가장 진한 끌림.');
+  }));
+  return [['1단계 · 색칠하기','코드는 그대로, 색깔음만 더했어요.',L1,w1],['2단계 · 연결하기','마디 뒤 반 박자에 다음 코드로 가는 다리를 놓았어요.',L2,w2],['3단계 · 전공자처럼','텐션과 대리코드로 한 번 더.',L3,w3]];
+}
+function renderLv(){
+  key=+$('ky').value;ls.set('key',key);ls.set('prog',$('pi').value);
+  const syms=$('pi').value.trim().split(/[\s|,]+/).filter(Boolean),res=build(syms),box=$('lvls');box.innerHTML='';
+  if(!res){box.innerHTML='<p class="err">못 읽은 코드가 있어요. 띄어쓰기로 구분해 주세요 (예: G D/F# Em C).</p>';return}
+  res.forEach(([t,d,sl,why],li)=>{const sec=document.createElement('div');sec.className='lv';
+    sec.innerHTML=`<header><div><h3>${t}</h3><p class="mut" style="margin:0">${d}</p></div><button data-pl="${li}">▶ 진행 재생</button></header><div class="slots">${sl.map(s=>`<div class="slot">${s.map(c=>`<button class="ch${c.nw?' new':''}" data-c="${esc(str(c))}"><span class="sym"></span><small>${{walk:'워킹',pdim:'패싱',sec:'세컨더리',iv:'빌려온 iv','IV/V':'IV/V',Vsus:'V sus',x:''}[c.role]??c.role}</small></button>`).join('')}</div>`).join('')}</div><ul class="why"></ul>`;
+    sec.querySelectorAll('.ch').forEach(b=>b.querySelector('.sym').textContent=pretty(b.dataset.c));
+    const seen=new Set();why.forEach(([a,b])=>{if(seen.has(b))return;seen.add(b);const l=document.createElement('li'),s=document.createElement('b');s.className='sym';s.textContent=pretty(a)+'  ';l.append(s,b);sec.querySelector('.why').append(l)});
+    box.append(sec)});
+  const first=box.querySelector('.ch');if(first)lightK2(first.dataset.c);
+}
+function lightK2(sym){const p=parse(sym);if(!p.err){kb($('k2'),...rng($('k2')),voice(p,'pro'));return voice(p,'pro')}}
+let timers=[];
+$('lvls').addEventListener('click',e=>{
+  const c=e.target.closest('.ch');
+  if(c){const l=lightK2(c.dataset.c);if(l)playSet(l.keys());document.querySelectorAll('.ch.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');ci.value=c.dataset.c;show(c.dataset.c);return}
+  const pl=e.target.closest('[data-pl]');if(!pl)return;
+  timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.ch.on').forEach(x=>x.classList.remove('on'));
+  let t=0;pl.closest('.lv').querySelectorAll('.slot').forEach(s=>{const cs=s.querySelectorAll('.ch'),d=2.2/cs.length;cs.forEach(c=>{const at=t;timers.push(setTimeout(()=>{document.querySelectorAll('.ch.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');const l=lightK2(c.dataset.c);if(l)playSet(l.keys(),0,d+.6)},at*1000));t+=d})});
+  timers.push(setTimeout(()=>document.querySelectorAll('.ch.on').forEach(x=>x.classList.remove('on')),t*1000+400));
+});
+keyClicks($('k2'),m=>playSet([m]));
+$('mk').onclick=renderLv;$('ky').onchange=renderLv;$('pi').addEventListener('keydown',e=>{if(e.key=='Enter')renderLv()});
+$('pp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('ky').value=b.dataset.k;$('pi').value=b.dataset.p;renderLv()}});
+function trans(n){const fl=FK.includes((key+n+12)%12);$('pi').value=$('pi').value.trim().split(/\s+/).map(s=>s.replace(/^([A-G][#b]?)/,r=>nm(parse(r).root+n,fl)).replace(/\/([A-G][#b]?)$/,(_,r)=>'/'+nm(parse(r).root+n,fl))).join(' ');$('ky').value=(key+n+12)%12;renderLv()}
+$('tup').onclick=()=>trans(1);$('tdn').onclick=()=>trans(-1);
+
+/* dictionary */
+const DICT=[['7','세븐','R · 3 · 5 · b7','다음 코드(4도 위)로 가고 싶어 하는 소리','G7 → C. E7 → Am처럼 어떤 코드든 “목표”로 만들 수 있어요.','G7'],
+['maj7','메이저 세븐','R · 3 · 5 · 7','근음 반음 아래 음이 반짝이는 부드러운 소리','I, IV에 붙이면 잔잔한 고백 찬양 분위기.','Cmaj7'],
+['m7','마이너 세븐','R · b3 · 5 · b7','그냥 m보다 덜 슬프고 세련됨','ii, iii, vi는 거의 항상 m7로 쳐도 돼요.','Am7'],
+['add9 · 2','애드 나인','R · 3 · 5 · 9','7 없이 9만 얹은 찬양의 기본 색깔','C2 = Cadd9. 오른손 도·레·미·솔.','Cadd9'],
+['sus4','서스 포','R · 4 · 5','3도 대신 4도. 해결을 미루는 기대감','Dsus4 → D. 후렴 직전, 엔딩 바로 앞.','Dsus4'],
+['sus2','서스 투','R · 2 · 5','3도 대신 2도. 열린 공간감','인트로, 기도 시간 패드.','Dsus2'],
+['6 · 6/9','식스 · 식스 나인','R · 3 · 5 · 6 (· 9)','maj7보다 따뜻한 마무리','곡 맨 마지막 I: C6/9.','C69'],
+['dim7 · °7','디미니쉬 세븐','R · b3 · b5 · bb7','단3도씩 쌓은 대칭 코드. 종류가 3개뿐','C → C#dim7 → Dm7. 반음 위 코드를 끌어당겨요.','C#dim7'],
+['m7b5 · ø','하프 디미니쉬','R · b3 · b5 · b7','마이너 키의 ii. 애절한 준비','Bm7b5 → E7 → Am. 마이너로 가는 ii–V.','F#m7b5'],
+['aug · +','오그먼트','R · 3 · #5','5도를 반음 올려 밀어 올리는 긴장','C → Caug → F. 5도가 반음씩 기어올라요.','Caug'],
+['9','나인','R · 3 · 5 · b7 · 9','도미넌트 7에 9를 얹은 풍성한 소리','V9 → I. 가스펠·CCM 기본.','G9'],
+['11 · IV/V','일레븐','R · 5 · b7 · 9 · 11','3도 없는 부드러운 도미넌트','악보엔 F/G로 많이 써요. 후렴 직전 단골.','F/G'],
+['13','서틴','R · 3 · b7 · (9) · 13','도미넌트 중 가장 밝고 화려함','오른손 F · B · E, 왼손 G → C로.','G13'],
+['b9','플랫 나인','근음 반음 위 음','어두운 긴장. 마이너로 갈 때 최고','E7(b9) → Am. 오른손 G# · D · F.','E7(b9)'],
+['#9','샵 나인','b3처럼 들리는 9','블루지한 가스펠 긴장','E7(#9) → Am. 강하게 끝맺을 때.','E7(#9)'],
+['#11','샵 일레븐','4도를 반음 올린 음','몽환적인 메이저 색깔(리디안)','IVmaj7(#11): 고백 찬양 인트로.','Fmaj7(#11)'],
+['b13','플랫 서틴','#5와 같은 음','어둡게 끌어당김','V7(b13) → Im. b9과 같이 써요.','G7(b9,b13)'],
+['alt','얼터드','b9 · #9 · b13 (· #11)','가장 진한 도미넌트','마지막 V에서 확 끌어올릴 때. G7alt → C.','G7alt'],
+['/ 슬래시','슬래시 · 온 코드','코드 / 베이스음','왼손만 다른 음. 베이스를 흐르게','G → D/F# → Em → C. 찬양 베이스 워킹의 핵심.','D/F#']];
+$('dl').innerHTML=DICT.map(([s,r,f,feel,use,ex])=>`<div class="card"><div class="sym">${pretty(s)}</div><div class="rd">${r}</div><div class="f">${pretty(f)}</div><p style="margin:4px 0 0">${feel}</p><p class="mut" style="font-size:15px">${pretty(use)}</p><button data-c="${ex}">${pretty(ex)} 보기</button></div>`).join('');
+$('dl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci.value=b.dataset.c;show(b.dataset.c,true);$('decode').scrollIntoView({behavior:'smooth'})}});
+
+/* quiz */
+const QP=['G7(b9)','C#dim7','F#m7b5','Dsus4','Cmaj7','Am7','E7(#9)','Bbadd9','Fmaj7','Ebaug','A7','Gm6','D9','Bdim','Bm7b5','Ab','Dbmaj7','F#m','Esus2','C7(b9)'];
+let qa=null,sel=new Set(),st=ls.get('quiz',{ok:0,n:0,streak:0}),hint=false;
+const k3=$('k3');
+function qDraw(reveal){const lit=new Map();
+  if(reveal){const p=parse(qa);p.notes.forEach(o=>{const pc=(p.root+o.i)%12;for(let m=60;m<84;m++)if(m%12==pc){lit.set(m,{...o,role:o.role});break}})}
+  sel.forEach(m=>{if(!lit.has(m))lit.set(m,{role:reveal?'fifth':'guide',lab:'',name:''})});
+  kb(k3,60,83,lit,reveal);}
+function qNew(){let n;do n=QP[Math.floor(Math.random()*QP.length)];while(n==qa);qa=n;sel.clear();hint=false;$('qs').textContent=pretty(qa);$('qr').textContent='“'+reading(parse(qa))+'”';$('qm').textContent='';qDraw(false);qStat()}
+function qStat(){$('qst').textContent=`맞힌 문제 ${st.ok} / ${st.n} · 연속 ${st.streak}`}
+keyClicks(k3,m=>{if(sel.has(m))sel.delete(m);else{sel.add(m);playSet([m])}qDraw(false)});
+$('qc').onclick=()=>{const p=parse(qa),want=new Set(p.notes.map(o=>(p.root+o.i)%12)),got=new Set([...sel].map(m=>m%12)),ok=want.size==got.size&&[...want].every(x=>got.has(x));
+  st.n++;if(ok){st.ok++;st.streak++}else st.streak=0;ls.set('quiz',st);qStat();
+  const m=$('qm');m.className=ok?'ok':'no';m.textContent=ok?'정답! '+p.notes.map(o=>pretty(o.name)).join(' · '):'아쉬워요. 정답: '+p.notes.map(o=>pretty(o.name)+'('+pretty(o.lab)+')').join(' · ');
+  qDraw(true);playSet(voice(p,'close').keys(),.08)};
+$('qn').onclick=qNew;
+$('qh').onclick=()=>{const p=parse(qa);$('qm').className='mut';$('qm').textContent='힌트: '+explain(p)[0]+` 음은 ${p.notes.length}개예요.`};
+
+/* boot */
+const vo=new ResizeObserver(()=>{drawV();renderLvKeys();if(qa)qDraw(false)});
+function renderLvKeys(){const on=document.querySelector('.ch.on')||document.querySelector('.ch');if(on)lightK2(on.dataset.c)}
+ci.value=ls.get('chord','G7(b9)');show(ci.value);if(!cur){ci.value='G7(b9)';show(ci.value)}
+renderLv();qNew();
+vo.observe(k1);
+}
+</script>
+</body>
+</html>
