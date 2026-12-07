@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>찬양 반주 화성 노트</title>
-<meta name="claude:search" content="찬양 반주자를 위한 화성학 연습 앱. 코드 이름(G7(b9), C#dim7, F#m7b5 등)을 입력하면 건반 위에 구성음과 실용음악식 보이싱을 보여 주고 소리로 들려주며, 한글로 읽는 법과 뜻을 설명합니다. 코드 진행을 넣으면 세 단계로 리하모니(세컨더리 도미넌트, 패싱 디미니쉬, 트라이톤 서브)를 제안하고, 코드 기호 사전과 건반 퀴즈가 있습니다. 피아노 건반 그림이 중심인 흰 바탕 화면입니다.">
+<meta name="claude:search" content="찬양 반주자를 위한 화성학 연습 앱으로, 하단 탭 메뉴(기초·해독기·리하모니·사전·퀴즈)로 화면을 오갑니다. 기초 탭에는 반음과 온음부터 디미니쉬까지 12개 레슨과 확인 문제가 있습니다. 코드 이름(G7(b9), C#dim7, F#m7b5 등)을 입력하면 건반 위에 구성음과 실용음악식 보이싱을 보여 주고 소리로 들려주며, 한글로 읽는 법과 뜻을 설명합니다. 코드 진행을 넣으면 세 단계로 리하모니(세컨더리 도미넌트, 패싱 디미니쉬, 트라이톤 서브)를 제안하고, 코드 기호 사전과 건반 퀴즈가 있습니다. 피아노 건반 그림이 중심인 흰 바탕 화면입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,9 +29,33 @@ p{margin:0 0 10px}
 .mut{color:var(--mut)}
 .sym{font-family:Archivo,"IBM Plex Sans KR",sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.01em}
 header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-bottom:0}
-nav{display:flex;flex-wrap:wrap;gap:4px 18px}
-nav a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:2px solid var(--line);padding:6px 0}
-nav a:hover{border-color:var(--red)}
+.top{padding:calc(14px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px))}
+.top h1{font-size:18px;max-width:1240px;margin:0 auto;color:var(--mut)}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:6px 2px;font-size:13px;font-weight:600;color:var(--mut);text-decoration:none}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tabs svg .f{fill:currentColor;stroke:none}
+.tabs a[aria-current=page]{color:var(--red)}
+@media(min-width:900px){body{padding-bottom:0}.tabs{position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:6px;border-top:0;border-bottom:1px solid var(--line);padding:6px 16px}.tabs a{flex-direction:row;gap:8px;min-height:44px;padding:6px 16px;font-size:15px;border-radius:10px}.tabs a[aria-current=page]{background:var(--pan)}}
+.pg{display:none}
+.pg.on{display:block}
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px}
+.pbar{flex:1;max-width:320px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--red);width:0}
+.lnav{display:flex;gap:6px;overflow-x:auto;padding:12px 0 6px;scroll-snap-type:x proximity}
+.lnav button{flex:none;scroll-snap-align:start;font-size:14px;min-height:40px;padding:6px 12px;white-space:nowrap}
+.lnav button.done::after{content:" ✓";color:#169c5a}
+.lgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;margin-top:14px;align-items:start}
+.ltitle{font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.15;margin:2px 0 12px}
+#lbody p{margin:0 0 12px}
+.pt{border-left:4px solid var(--red);background:var(--pan);border-radius:0 10px 10px 0;padding:12px 16px;font-weight:600}
+.lcap{min-height:1.6em;margin:10px 0 0;font-weight:600}
+.lq{margin-top:20px;border-top:3px solid var(--ink);padding-top:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button.r{background:#169c5a;color:#fff;border-color:#169c5a}
+.opts button.w{border-color:var(--red);color:var(--red)}
+@media(max-width:760px){.lgrid{grid-template-columns:minmax(0,1fr)}}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:18px}
 input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:48px}
 #ci{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(24px,4vw,34px);flex:1 1 240px;max-width:420px;padding:4px 16px}
@@ -89,11 +113,40 @@ footer{font-size:14px}
 </style>
 </head>
 <body>
-<div class="band"><div class="wrap">
-<header><h1>찬양 반주 화성 노트</h1>
-<nav><a href="#decode">코드 해독기</a><a href="#reharm">리하모니 연구소</a><a href="#dict">기호 사전</a><a href="#quiz">건반 퀴즈</a></nav></header>
+<div class="top"><h1>찬양 반주 화성 노트</h1></div>
+<nav class="tabs" aria-label="메뉴">
+<a href="#learn" data-t="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>기초</a>
+<a href="#decode" data-t="decode"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 13v7M15 13v7"/><rect x="7.5" y="4" width="3" height="9" class="f"/><rect x="13.5" y="4" width="3" height="9" class="f"/></svg>해독기</a>
+<a href="#reharm" data-t="reharm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>리하모니</a>
+<a href="#dict" data-t="dict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2" class="f"/><circle cx="4.5" cy="12" r="1.2" class="f"/><circle cx="4.5" cy="18" r="1.2" class="f"/></svg>사전</a>
+<a href="#quiz" data-t="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>퀴즈</a>
+</nav>
 
-<section id="decode">
+<main>
+<section class="pg" id="learn"><div class="band"><div class="wrap">
+<h2>기초부터 화성학</h2>
+<p class="mut">한 레슨씩 건반으로 보고 들으며 따라와요. 끝의 확인 문제를 맞히면 완료 표시가 붙어요.</p>
+<div class="prog"><div class="pbar"><i id="pbar"></i></div><span id="ptxt" class="mut"></span></div>
+<div class="lnav" id="lnav"></div>
+<article class="lgrid">
+<div>
+<p class="mut" id="lnum" style="margin:0"></p>
+<h3 class="ltitle" id="lt"></h3>
+<div id="lbody"></div>
+<div class="pt" id="lpt"></div>
+</div>
+<div>
+<div class="kbd sm" style="margin-top:0"><svg id="k0" role="img" aria-label="레슨 건반"></svg></div>
+<p id="lcap" class="lcap"></p>
+<div class="chips" id="lex"></div>
+<div class="lq"><h3>확인 문제</h3><p id="lq"></p><div class="opts" id="lo"></div><p id="lfb"></p></div>
+<div class="row"><button id="lprev">이전</button><button class="go" id="lnext">다음 레슨</button></div>
+</div>
+</article>
+</div></div></section>
+
+<section class="pg" id="decode"><div class="band"><div class="wrap">
+<h2>코드 해독기</h2>
 <div class="bar">
 <input type="text" id="ci" value="G7(b9)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="코드 이름">
 <button class="go" id="play">▶ 들어보기</button>
@@ -116,10 +169,9 @@ footer{font-size:14px}
 </div>
 <div class="box"><h3>이 코드는</h3><ul id="ex"></ul></div>
 </div>
-</section>
-</div></div>
+</div></div></section>
 
-<div class="band alt" id="reharm"><div class="wrap">
+<section class="pg" id="reharm"><div class="band"><div class="wrap">
 <h2>리하모니 연구소</h2>
 <p class="mut">악보 코드 그대로 넣으면 세 단계로 업그레이드해 드려요. 칸 하나가 한 마디, 노란 칸이 새로 들어간 코드입니다. 코드를 누르면 소리와 건반이 나와요.</p>
 <div class="row">
@@ -131,15 +183,15 @@ footer{font-size:14px}
 <div class="chips" id="pp"></div>
 <div class="kbd sm"><svg id="k2" role="img" aria-label="진행 건반"></svg></div>
 <div id="lvls"></div>
-</div></div>
+</div></div></section>
 
-<div class="band" id="dict"><div class="wrap">
+<section class="pg" id="dict"><div class="band"><div class="wrap">
 <h2>기호 사전</h2>
-<p class="mut">악보에서 막히는 기호를 읽는 법, 구성음, 찬양에서 쓰는 자리로 정리했어요. 예시를 누르면 위 해독기에 올라갑니다.</p>
+<p class="mut">악보에서 막히는 기호를 읽는 법, 구성음, 찬양에서 쓰는 자리로 정리했어요. 예시를 누르면 해독기에서 열려요.</p>
 <div class="dict" id="dl"></div>
-</div></div>
+</div></div></section>
 
-<div class="band alt" id="quiz"><div class="wrap">
+<section class="pg" id="quiz"><div class="band"><div class="wrap">
 <h2>건반 퀴즈</h2>
 <p class="mut">코드 이름을 보고 구성음을 건반에서 골라 보세요. 옥타브는 상관없어요.</p>
 <div class="qz">
@@ -148,9 +200,10 @@ footer{font-size:14px}
 <p id="qm" style="margin-top:12px"></p><p class="mut" id="qst"></p></div>
 <div class="kbd sm"><svg id="k3" role="img" aria-label="퀴즈 건반"></svg></div>
 </div>
-</div></div>
+</div></div></section>
 
-<div class="band"><div class="wrap"><footer class="mut">보이싱은 한 가지 예시예요. 귀로 듣고 손에 맞게 바꿔 치세요. 소리는 브라우저 합성음입니다.</footer></div></div>
+</main>
+<footer class="band mut">보이싱은 한 가지 예시예요. 귀로 듣고 손에 맞게 바꿔 치세요. 소리는 브라우저 합성음입니다.</footer>
 
 <script>
 {
@@ -399,7 +452,7 @@ const DICT=[['7','세븐','R · 3 · 5 · b7','다음 코드(4도 위)로 가고
 ['alt','얼터드','b9 · #9 · b13 (· #11)','가장 진한 도미넌트','마지막 V에서 확 끌어올릴 때. G7alt → C.','G7alt'],
 ['/ 슬래시','슬래시 · 온 코드','코드 / 베이스음','왼손만 다른 음. 베이스를 흐르게','G → D/F# → Em → C. 찬양 베이스 워킹의 핵심.','D/F#']];
 $('dl').innerHTML=DICT.map(([s,r,f,feel,use,ex])=>`<div class="card"><div class="sym">${pretty(s)}</div><div class="rd">${r}</div><div class="f">${pretty(f)}</div><p style="margin:4px 0 0">${feel}</p><p class="mut" style="font-size:15px">${pretty(use)}</p><button data-c="${ex}">${pretty(ex)} 보기</button></div>`).join('');
-$('dl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci.value=b.dataset.c;show(b.dataset.c,true);$('decode').scrollIntoView({behavior:'smooth'})}});
+$('dl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci.value=b.dataset.c;show(b.dataset.c,true);location.hash='decode'}});
 
 /* quiz */
 const QP=['G7(b9)','C#dim7','F#m7b5','Dsus4','Cmaj7','Am7','E7(#9)','Bbadd9','Fmaj7','Ebaug','A7','Gm6','D9','Bdim','Bm7b5','Ab','Dbmaj7','F#m','Esus2','C7(b9)'];
@@ -419,12 +472,119 @@ $('qc').onclick=()=>{const p=parse(qa),want=new Set(p.notes.map(o=>(p.root+o.i)%
 $('qn').onclick=qNew;
 $('qh').onclick=()=>{const p=parse(qa);$('qm').className='mut';$('qm').textContent='힌트: '+explain(p)[0]+` 음은 ${p.notes.length}개예요.`};
 
+/* lessons: 기초부터 화성학 */
+const LS=[
+{t:'반음과 온음',s:'건반 위의 거리 재기',
+ b:['화성학의 모든 계산은 “건반 몇 칸”으로 해요. 바로 옆 건반까지가 반음입니다. 검은 건반도 한 칸으로 셉니다.','반음 두 개가 온음이에요. 미–파, 시–도 사이에는 검은 건반이 없어서 흰 건반끼리 바로 반음이에요.','♯(샵)은 반음 올림, ♭(플랫)은 반음 내림. 그래서 C♯과 D♭은 같은 건반이에요.'],
+ ex:[{l:'반음: C → C♯',n:[60,61],t:['C','C♯']},{l:'온음: C → D',n:[60,62],t:['C','D']},{l:'흰 건반끼리 반음: E → F',n:[64,65],t:['E','F']},{l:'흰 건반끼리 반음: B → C',n:[71,72],t:['B','C']},{l:'C♯ = D♭ (같은 건반)',n:[61],t:['C♯ D♭']}],
+ pt:'반음 = 바로 옆 건반. 온음 = 반음 2개. 미–파, 시–도는 흰 건반끼리 반음.',
+ q:['E에서 반음 위 음은?',['F','F♯','D♯'],0,'E와 F 사이엔 검은 건반이 없어서 바로 옆 F가 반음 위예요.']},
+{t:'메이저 스케일과 키',s:'온·온·반·온·온·온·반',
+ b:['도레미파솔라시도의 간격을 세어 보면 온·온·반·온·온·온·반이에요. 이 규칙만 지키면 어느 음에서 시작해도 “도레미”로 들려요.','악보의 “Key G”는 G를 도(1)로 삼은 스케일이라는 뜻이에요. G에서 규칙대로 가면 F 대신 F♯이 나와요.','앞으로는 계이름 대신 숫자 1–7로 부를게요. 키가 바뀌어도 숫자는 그대로라서 반주가 훨씬 쉬워져요.'],
+ ex:[{l:'C 메이저 스케일',n:[60,62,64,65,67,69,71,72],t:['1','2','3','4','5','6','7','1'],seq:1},{l:'G 메이저 스케일 (F♯ 하나)',n:[67,69,71,72,74,76,78,79],t:['1','2','3','4','5','6','7','1'],seq:1},{l:'D 메이저 스케일 (F♯, C♯)',n:[62,64,66,67,69,71,73,74],t:['1','2','3','4','5','6','7','1'],seq:1},{l:'F 메이저 스케일 (B♭ 하나)',n:[65,67,69,70,72,74,76,77],t:['1','2','3','4','5','6','7','1'],seq:1,fl:1}],
+ pt:'온·온·반·온·온·온·반. Key = 1(도)이 되는 음.',
+ q:['G 메이저 스케일에 들어가는 검은 건반은?',['B♭','F♯','C♯'],1,'G A B C D E F♯ G — 6번째에서 7번째(E→F♯)가 온음이 되려면 F♯이 필요해요.']},
+{t:'음정 (도수)',s:'근음에서 몇 번째 음인가',
+ b:['코드 이름의 숫자(3, 5, 7, 9…)는 “근음에서 스케일로 몇 번째 음인가”예요. 근음 자신이 1이에요.','같은 3도라도 거리가 두 종류예요. 장3도는 반음 4개(C–E), 단3도는 반음 3개(C–E♭). 이 차이가 메이저와 마이너를 가릅니다.','7도도 두 종류예요. 장7도는 반음 11개(C–B, 근음 반음 아래), 단7도는 반음 10개(C–B♭, 근음 온음 아래). 숫자 앞의 ♭은 “메이저 스케일의 그 음에서 반음 내림”이라는 뜻이에요.'],
+ ex:[{l:'장3도 = 반음 4개',n:[60,64],t:['1','3']},{l:'단3도 = 반음 3개',n:[60,63],t:['1','♭3'],fl:1},{l:'완전5도 = 반음 7개',n:[60,67],t:['1','5']},{l:'장7도 = 반음 11개',n:[60,71],t:['1','7']},{l:'단7도 = 반음 10개',n:[60,70],t:['1','♭7'],fl:1}],
+ pt:'3 = 반음 4개, ♭3 = 반음 3개, 5 = 반음 7개, 7 = 반음 11개, ♭7 = 반음 10개.',
+ q:['D에서 장3도 위 음은?',['F','F♯','G'],1,'D에서 반음 4개: D♯, E, F, F♯. 그래서 D 코드에는 F♯이 들어가요.']},
+{t:'3화음 만들기',s:'하나 걸러 하나 쌓기',
+ b:['스케일에서 한 음씩 건너뛰어 세 개를 쌓으면 코드가 돼요. 1·3·5. 이게 3화음이에요.','메이저 코드는 아래가 장3도, 위가 단3도. 마이너 코드는 반대로 아래가 단3도예요. 결국 차이는 가운데 3도 한 음뿐이에요.','손으로는 오른손 가운데 손가락만 반음 내리면 메이저가 마이너로 바뀌어요.'],
+ ex:[{l:'C = C·E·G',c:'C'},{l:'Cm = C·E♭·G (3도만 반음 내림)',c:'Cm'},{l:'G = G·B·D',c:'G'},{l:'Em = E·G·B',c:'Em'},{l:'C → Cm 비교',p:['C','Cm']}],
+ pt:'코드 = 1·3·5. 메이저↔마이너는 3도 하나 차이.',
+ q:['Am의 구성음은?',['A·C·E','A·C♯·E','A·D·E'],0,'A에서 단3도(반음 3개)는 C, 완전5도는 E예요.']},
+{t:'다이아토닉 코드',s:'숫자로 생각하기',
+ b:['스케일 각 음 위에 3화음을 쌓으면 그 키의 기본 코드 7개가 나와요: I ii iii IV V vi vii°. 대문자는 메이저, 소문자는 마이너예요.','찬양 대부분은 I·IV·V·vi 네 코드로 돼요. Key G라면 G·C·D·Em이에요.','“1-5-6-4”처럼 숫자로 외우면 키가 바뀌어도 같은 진행을 바로 칠 수 있어요.'],
+ ex:[{l:'Key G의 I · IV · V · vi',p:['G','C','D','Em']},{l:'I  G',c:'G'},{l:'ii  Am',c:'Am'},{l:'iii  Bm',c:'Bm'},{l:'IV  C',c:'C'},{l:'V  D',c:'D'},{l:'vi  Em',c:'Em'},{l:'vii°  F♯dim',c:'F#dim'},{l:'1-5-6-4 = G D Em C',p:['G','D','Em','C']}],
+ pt:'Key G: 1=G, 2=Am, 3=Bm, 4=C, 5=D, 6=Em. 2·3·6은 마이너.',
+ q:['Key D에서 6(vi) 코드는?',['B','Bm','F♯m'],1,'D E F♯ G A B C♯ — 6번째 음은 B, vi는 마이너라서 Bm이에요.']},
+{t:'세븐스 코드 4가지',s:'3화음 위에 3도 하나 더',
+ b:['3화음 위에 3도를 하나 더 쌓으면 7도가 들어간 4음 코드가 돼요. 찬양 악보에서 자주 보는 건 네 가지예요.','maj7은 장7도(근음 반음 아래), 그냥 7은 단7도(근음 온음 아래)예요. 이름은 비슷해도 소리는 완전히 달라요. maj7은 부드럽고, 7은 어디론가 가고 싶어 해요.','m7은 마이너에 단7도. m7♭5(하프 디미니쉬)는 m7에서 5도만 반음 내린 코드예요.'],
+ ex:[{l:'Cmaj7 = C E G B',c:'Cmaj7'},{l:'C7 = C E G B♭',c:'C7'},{l:'Am7 = A C E G',c:'Am7'},{l:'Bm7♭5 = B D F A',c:'Bm7b5'},{l:'Cmaj7 → C7 비교',p:['Cmaj7','C7']}],
+ pt:'maj7 = 장7도(반음 아래), 7 = 단7도(온음 아래). 7 하나 차이로 성격이 바뀜.',
+ q:['C7과 Cmaj7은 어떤 음이 다를까?',['C7은 B♭, Cmaj7은 B','C7은 B, Cmaj7은 B♭','같은 코드예요'],0,'그냥 7은 단7도(B♭), maj7은 장7도(B)예요.']},
+{t:'도미넌트와 해결',s:'V7 → I, 끌려가는 힘',
+ b:['G7의 B와 F는 반음 6개 떨어진 불안한 사이(트라이톤)예요. 그래서 G7을 치면 어딘가로 풀리고 싶어져요.','B는 반음 올라 C로, F는 반음 내려 E로 움직이면 C 코드가 돼요. 이게 V7 → I이 “끌려가는” 느낌의 정체예요.','규칙은 하나: X7은 4도 위(5도 아래) 코드로 가고 싶어 해요. D7 → G, A7 → D, E7 → A 또는 Am.'],
+ ex:[{l:'G7 → C',p:['G7','C']},{l:'D7 → G',p:['D7','G']},{l:'A7 → D',p:['A7','D']},{l:'G7 (B와 F가 긴장)',c:'G7'}],
+ pt:'X7은 4도 위 코드로 간다. 3도는 반음 위로, 7도는 반음 아래로.',
+ q:['A7이 가고 싶어 하는 코드는?',['E','D','G'],1,'A에서 4도 위는 D예요 (A B C♯ D).']},
+{t:'전위와 슬래시 코드',s:'베이스를 노래하게',
+ b:['같은 코드라도 맨 아래 음을 바꿀 수 있어요. C/E는 “C 코드, 베이스는 E”라는 뜻이에요.','슬래시 뒤의 음은 왼손, 앞의 코드는 오른손. 오른손은 거의 그대로 두고 왼손만 계단처럼 움직이면 반주가 노래하듯 흘러요.','찬양에서 제일 많이 보는 건 G → D/F♯ → Em, C → C/B → Am → Am/G 같은 내려가는 베이스예요.'],
+ ex:[{l:'C/E: 베이스만 E',c:'C/E'},{l:'G/B',c:'G/B'},{l:'G → D/F♯ → Em',p:['G','D/F#','Em']},{l:'C → C/B → Am → Am/G → F',p:['C','C/B','Am','Am/G','F']}],
+ pt:'A/B = 오른손 A 코드 + 왼손 B. 베이스를 한 음씩 이어 주는 장치.',
+ q:['D/F♯에서 왼손이 치는 음은?',['D','F♯','A'],1,'슬래시 뒤가 베이스예요. 오른손은 D 코드(D F♯ A), 왼손은 F♯.']},
+{t:'sus와 add',s:'찬양의 기본 색깔',
+ b:['sus4는 3도 대신 4도를 치는 코드예요. 결론을 미루는 기대감이 있어서, 보통 다시 3도로 돌아가며 풀려요 (Dsus4 → D).','sus2는 3도 대신 2도. 열리고 공간감 있는 소리예요.','add9(= 2)는 3화음은 그대로 두고 9(2도 음)만 더한 코드예요. 찬양 반주에서 가장 많이 쓰는 색깔입니다.'],
+ ex:[{l:'Dsus4 → D',p:['Dsus4','D']},{l:'Dsus2',c:'Dsus2'},{l:'Gadd9 = G B D + A',c:'Gadd9'},{l:'Cadd9',c:'Cadd9'}],
+ pt:'sus = 3도를 다른 음으로 바꿈. add = 3도는 두고 음을 더함.',
+ q:['Gsus4의 구성음은?',['G·C·D','G·B·D','G·A·D'],0,'3도(B) 대신 4도(C)를 쳐요.']},
+{t:'텐션 9 · 11 · 13',s:'7 위로 계속 쌓기',
+ b:['7 위로 3도씩 계속 쌓으면 9, 11, 13이 나와요. 사실은 2도, 4도, 6도를 한 옥타브 위에서 부르는 이름이에요.','메이저·마이너 코드에는 9가 가장 안전해요. 도미넌트(7)에는 9와 13이 기본이에요. 11은 3도와 부딪혀서 보통 sus로 써요 (G9sus4 = F/G).','실제로 칠 때는 5도와 근음은 빼도 돼요. 오른손은 3도·7도·텐션, 근음은 왼손이나 베이스에게 맡겨요.'],
+ ex:[{l:'Cmaj9 = Cmaj7 + D',c:'Cmaj9'},{l:'Am9',c:'Am9'},{l:'G13 → C',p:['G13','Cmaj9']},{l:'G9sus4 (≈ F/G)',c:'G9sus4'}],
+ pt:'9 = 2도, 11 = 4도, 13 = 6도. 숫자가 커도 결국 스케일 음.',
+ q:['C 코드의 9는 어떤 음?',['D','B♭','A'],0,'C에서 2도 위 D를 한 옥타브 위에서 부르면 9예요.']},
+{t:'세컨더리 도미넌트',s:'아무 코드나 목표로 만들기',
+ b:['V7 → I의 힘을 다른 코드에도 빌려 쓸 수 있어요. 가고 싶은 코드 앞에 그 코드의 V7을 넣으면 돼요.','Key C에서 Am 앞에는 E7, Dm 앞에는 A7, F 앞에는 C7. 목표 코드 근음에서 5도 위가 세컨더리 도미넌트의 근음이에요.','이게 “전공자 느낌”의 1순위예요. 리하모니 연구소 2단계가 바로 이 원리예요.'],
+ ex:[{l:'C → E7 → Am',p:['C','E7','Am']},{l:'C → A7 → Dm',p:['C','A7','Dm']},{l:'C → C7 → F',p:['C','C7','F']},{l:'G → B7 → Em (Key G)',p:['G','B7','Em']}],
+ pt:'목표 코드의 5도 위 + 7 = 세컨더리 도미넌트.',
+ q:['Em 앞에 넣을 세컨더리 도미넌트는?',['A7','B7','D7'],1,'E에서 5도 위는 B. 그래서 B7 → Em.']},
+{t:'디미니쉬와 ♭9',s:'반음으로 끌어당기기',
+ b:['dim7은 단3도로만 쌓은 코드예요. 두 코드 사이에 끼워 반음씩 올라가는 연결에 써요 (C → C♯dim7 → Dm).','E7(♭9)에서 근음 E만 빼면 남는 G♯ B D F가 바로 G♯dim7이에요. 그래서 ♭9과 디미니쉬는 한 가족이에요.','마이너 코드로 가는 도미넌트에 ♭9을 붙이면 애절하게 끌려가요: E7(♭9) → Am. 이제 해독기에서 악보 코드를 하나씩 풀어 보세요.'],
+ ex:[{l:'C → C♯dim7 → Dm7',p:['C','C#dim7','Dm7']},{l:'G♯dim7',c:'G#dim7'},{l:'E7(♭9) = E + G♯dim7',c:'E7(b9)'},{l:'E7(♭9) → Am',p:['E7(b9)','Am']}],
+ pt:'dim7 = 단3도 × 3. X7(♭9)에서 근음을 빼면 디미니쉬.',
+ q:['C와 Dm 사이에 넣을 패싱 디미니쉬는?',['Bdim7','C♯dim7','Ddim7'],1,'베이스가 C → C♯ → D로 반음씩 올라가요.']}
+];
+let lix=Math.min(ls.get('lesson',0),LS.length-1),ldone=new Set(ls.get('done',[])),lcur=null,ltim=[];
+const k0=$('k0');
+function lLit(ex,c){const lit=new Map();
+  if(ex.n){ex.n.forEach((m,i)=>lit.set(m,{lab:ex.t?.[i]??'',name:i&&ex.t?.[i]&&/^[♭♯]?\d$/.test(ex.t[i])?pretty((ex.fl?FL:SH)[m%12]):'',role:i==0?'root':'guide'}));return lit}
+  const p=parse(c);if(p.err)return lit;let b=60+p.root;if(b>=67)b-=12;
+  p.notes.forEach(o=>{let m=b+o.i;if(m>83)m-=12;lit.set(m,o)});
+  if(p.bass!=null)lit.set(48+p.bass,{lab:'/',role:'root',name:p.bassName});return lit}
+function lShow(ex,play){
+  lcur=ex;ltim.forEach(clearTimeout);ltim=[];$('lcap').textContent=ex.l;
+  if(ex.p){if(!play){kb(k0,48,83,lLit(ex,ex.p[0]));return}ex.p.forEach((c,i)=>ltim.push(setTimeout(()=>{const l=lLit(ex,c);kb(k0,48,83,l);$('lcap').textContent=ex.l+'  ·  지금: '+pretty(c);playSet(l.keys(),0,1.6)},i*1100)));return}
+  const l=lLit(ex,ex.c);kb(k0,48,83,l);if(play)playSet(l.keys(),ex.seq?.28:ex.n?.25:0,ex.seq?1:2)}
+function lDraw(){if(lcur)lShow(lcur,false)}
+function lRender(){
+  const L=LS[lix];ls.set('lesson',lix);
+  $('lnav').innerHTML=LS.map((x,i)=>`<button class="${ldone.has(i)?'done':''}" aria-pressed="${i==lix}" data-i="${i}">${i+1}. ${x.t}</button>`).join('');
+  $('lnav').children[lix].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('pbar').style.width=(ldone.size/LS.length*100)+'%';$('ptxt').textContent=`완료 ${ldone.size} / ${LS.length}`;
+  $('lnum').textContent=`레슨 ${lix+1} · ${L.s}`;$('lt').textContent=L.t;
+  $('lbody').innerHTML='';L.b.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('lbody').append(p)});
+  $('lpt').textContent=L.pt;
+  $('lex').innerHTML=L.ex.map((e,i)=>`<button data-e="${i}">${e.p?'▶ ':''}${e.l}</button>`).join('');
+  $('lq').textContent=L.q[0];$('lfb').textContent='';$('lfb').className='';
+  $('lo').innerHTML=L.q[1].map((o,i)=>`<button data-o="${i}">${o}</button>`).join('');
+  $('lprev').disabled=lix==0;$('lnext').textContent=lix==LS.length-1?'해독기로 가기':'다음 레슨';
+  lShow(L.ex[0],false);
+}
+$('lnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lix=+b.dataset.i;lRender()}});
+$('lex').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lShow(LS[lix].ex[+b.dataset.e],true)});
+keyClicks(k0,m=>playSet([m]));
+$('lo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=LS[lix],ok=+b.dataset.o==L.q[2];
+  b.classList.add(ok?'r':'w');$('lfb').className=ok?'ok':'no';$('lfb').textContent=(ok?'정답! ':'아니에요, 다시 골라 보세요. ')+(ok?L.q[3]:'');
+  if(ok){ldone.add(lix);ls.set('done',[...ldone]);$('lnav').children[lix].classList.add('done');$('pbar').style.width=(ldone.size/LS.length*100)+'%';$('ptxt').textContent=`완료 ${ldone.size} / ${LS.length}`}});
+$('lprev').onclick=()=>{if(lix>0){lix--;lRender();window.scrollTo(0,0)}};
+$('lnext').onclick=()=>{if(lix<LS.length-1){lix++;lRender();window.scrollTo(0,0)}else location.hash='decode'};
+
+/* tabs */
+const TABS=['learn','decode','reharm','dict','quiz'];
+function redraw(){drawV();renderLvKeys();if(qa)qDraw(false);lDraw()}
+function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'learn';
+  document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==t));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.t==t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);requestAnimationFrame(redraw)}
+window.addEventListener('hashchange',route);
+
 /* boot */
-const vo=new ResizeObserver(()=>{drawV();renderLvKeys();if(qa)qDraw(false)});
+let lastW=0;const vo=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!=lastW){lastW=w;redraw()}});
 function renderLvKeys(){const on=document.querySelector('.ch.on')||document.querySelector('.ch');if(on)lightK2(on.dataset.c)}
 ci.value=ls.get('chord','G7(b9)');show(ci.value);if(!cur){ci.value='G7(b9)';show(ci.value)}
-renderLv();qNew();
-vo.observe(k1);
+renderLv();qNew();lRender();route();
+vo.observe(document.body);
 }
 </script>
 </body>
